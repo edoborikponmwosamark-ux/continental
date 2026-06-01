@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Continental Banking</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255,255,255,0.95);
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #0f3460;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links button {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .nav-links button:hover {
+            background: #e94560;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-2px); }
+
+        .card h2, .card h3 {
+            color: #0f3460;
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            color: #0f3460;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e94560;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #0f3460;
+            box-shadow: 0 0 0 3px rgba(15, 52, 96, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 52, 96, 0.4);
+        }
+
+        .btn-secondary { background: #6c757d; }
+        .btn-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .btn-danger { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); }
+        .btn-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .btn-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .btn-dark { background: linear-gradient(135deg, #232526 0%, #414345 100%); }
+
+        .link {
+            color: #0f3460;
+            cursor: pointer;
+            text-decoration: underline;
+            text-align: center;
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .dashboard-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(233,69,96,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .balance-amount {
+            font-size: 38px;
+            font-weight: bold;
+            margin: 10px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-sub {
+            font-size: 14px;
+            opacity: 0.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Profile */
+        .profile-section {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .profile-pic {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #e94560;
+            margin-bottom: 15px;
+            background: #f0f0f0;
+        }
+
+        .profile-pic-xl {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #e94560;
+            margin-bottom: 20px;
+            background: #f0f0f0;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+
+        .profile-pic-small {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e94560;
+            vertical-align: middle;
+            margin-right: 8px;
+            background: #f0f0f0;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #e94560;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #c73e54;
+            transform: scale(1.05);
+        }
+
+        input[type="file"] { display: none; }
+
+        /* Chat */
+        .chat-box {
+            height: 280px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+        }
+
+        .chat-message {
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-message.user {
+            background: #0f3460;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.admin {
+            background: #e9ecef;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-group input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+        }
+
+        /* Admin Chat Layout */
+        .admin-chat-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 450px;
+        }
+
+        .chat-sidebar {
+            background: #f8f9fa;
+            border-right: 2px solid #e0e0e0;
+            overflow-y: auto;
+        }
+
+        .chat-sidebar-item {
+            padding: 14px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-sidebar-item:hover, .chat-sidebar-item.active {
+            background: #e7f3ff;
+        }
+
+        .chat-sidebar-item.unread {
+            border-left: 4px solid #e94560;
+            background: #fff5f5;
+        }
+
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-header {
+            padding: 14px 18px;
+            background: #0f3460;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .chat-admin-msg {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            max-width: 80%;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .chat-customer-msg {
+            background: #0f3460;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            max-width: 80%;
+            margin-left: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .chat-footer {
+            padding: 12px;
+            border-top: 2px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        .unread-badge {
+            background: #e94560;
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 700;
+            color: #0f3460;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover { background: #f8f9fa; }
+
+        .status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.approved { background: #d4edda; color: #155724; }
+        .status.pending { background: #fff3cd; color: #856404; }
+        .status.suspended { background: #f8d7da; color: #721c24; }
+        .status.rejected { background: #f8d7da; color: #721c24; }
+
+        .badge-type {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-transfer { background: #cce5ff; color: #004085; }
+        .badge-deposit { background: #d4edda; color: #155724; }
+        .badge-admin { background: #f8d7da; color: #721c24; }
+        .badge-external { background: #fff3cd; color: #856404; }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch:hover { border-color: #0f3460; }
+
+        .toggle-switch input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #e94560;
+            cursor: pointer;
+        }
+
+        .external-fields {
+            display: none;
+            padding: 15px;
+            background: #fff8e1;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffc107;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+        }
+
+        .toast {
+            background: white;
+            padding: 16px 22px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-width: 320px;
+            border-left: 5px solid #0f3460;
+            font-weight: 500;
+        }
+
+        .toast.success { border-left-color: #28a745; }
+        .toast.error { border-left-color: #dc3545; }
+        .toast.warning { border-left-color: #ffc107; }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Admin Panel */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #e94560;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0f3460;
+            margin-bottom: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .action-buttons button:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-sm {
+            padding: 8px 16px !important;
+            font-size: 13px !important;
+            width: auto !important;
+        }
+
+        /* PDF Button */
+        .pdf-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .pdf-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-box h3 {
+            color: #0f3460;
+            margin-bottom: 15px;
+        }
+
+        /* Suspended Page */
+        .suspended-card {
+            max-width: 500px;
+            margin: 60px auto;
+            text-align: center;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border-top: 6px solid #e94560;
+        }
+
+        .suspended-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .suspended-title {
+            color: #e94560;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .suspended-reason-box {
+            background: #fff5f5;
+            border: 2px solid #f8d7da;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .suspended-reason-box h4 {
+            color: #721c24;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .suspended-reason-box p {
+            color: #721c24;
+            font-size: 16px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 40px;
+            color: #555;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+        }
+
+        .footer-links {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: #0f3460;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover { color: #e94560; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .dashboard-grid, .admin-grid, .dashboard-grid-3 { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .navbar { flex-direction: column; gap: 10px; }
+            .admin-chat-layout { grid-template-columns: 1fr; height: auto; }
+            .chat-sidebar { max-height: 200px; }
+        }
+
+        .highlight { color: #e94560; font-weight: 700; }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0f3460;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #0f3460;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        /* Off-screen PDF container */
+        #pdfWorkspace {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 800px;
+            background: white;
+            padding: 40px;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Modal for Suspend Reason -->
+    <div id="suspendModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3>🚫 Suspend Account</h3>
+            <p style="color:#666; margin-bottom:15px; font-size:14px;">Please provide a reason for suspending this account. The customer will see this message.</p>
+            <div class="form-group">
+                <label>Suspension Reason</label>
+                <textarea id="suspendReasonInput" rows="3" placeholder="e.g. Suspicious activity detected, KYC documents required, Violation of terms..." required></textarea>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-danger" style="flex:1;" onclick="confirmSuspend()">Confirm Suspension</button>
+                <button class="btn btn-secondary" style="flex:1;" onclick="closeSuspendModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="container">
+        <div class="navbar" id="navbar">
+            <div class="logo">🏦 Continental Bank</div>
+            <div class="nav-links" id="navLinks">
+                <button onclick="showPage('login')">Login</button>
+                <button onclick="showPage('signup')">Sign Up</button>
+            </div>
+        </div>
+
+        <!-- LOGIN PAGE -->
+        <div id="loginPage" class="page">
+            <div class="card" style="max-width: 420px; margin: 40px auto;">
+                <h2>🔐 Account Login</h2>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" id="loginAccount" placeholder="Enter 10-digit account number" required maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn"> Login</button>
+                </form>
+                <span class="link" onclick="showPage('signup')">Don't have an account? Sign Up</span>
+                <span class="link" onclick="showPage('adminLogin')" style="color: #999; font-size: 12px; margin-top: 8px;">🔒 Admin Portal</span>
+            </div>
+        </div>
+
+        <!-- ADMIN LOGIN -->
+        <div id="adminLoginPage" class="page hidden">
+            <div class="card" style="max-width: 420px; margin: 40px auto;">
+                <h2>🔒 Admin Portal</h2>
+                <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                    <div class="form-group">
+                        <label>Admin Username</label>
+                        <input type="text" id="adminUser" placeholder="Enter admin username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Admin Password</label>
+                        <input type="password" id="adminPass" placeholder="Enter admin password" required>
+                    </div>
+                    <button type="submit" class="btn">Access Admin Panel</button>
+                </form>
+                <span class="link" onclick="showPage('login')">Back to Customer Login</span>
+            </div>
+        </div>
+
+        <!-- SIGN UP PAGE -->
+        <div id="signupPage" class="page hidden">
+            <div class="card" style="max-width: 480px; margin: 20px auto;">
+                <h2>📝 Open New Account</h2>
+                <form id="signupForm" onsubmit="handleSignup(event)">
+                    <div class="profile-section" style="padding: 10px;">
+                        <img id="signupPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23ddd'/%3E%3Ctext x='50' y='55' text-anchor='middle' fill='%23999' font-size='40'%3E👤%3C/text%3E%3C/svg%3E" class="profile-pic" alt="Preview">
+                        <br>
+                        <label class="upload-btn">
+                            📷 Upload Photo
+                            <input type="file" id="signupProfilePic" accept="image/*" onchange="previewSignupPic(this)">
+                        </label>
+                        <p style="font-size: 12px; color: #999; margin-top: 5px;">Max 500KB</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fullName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="email" placeholder="Enter email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" placeholder="Enter phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" placeholder="Create password (min 6 chars)" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Deposit ($)</label>
+                        <input type="number" id="initialDeposit" placeholder="Minimum $100" required min="100" value="100">
+                    </div>
+                    <button type="submit" class="btn">Create Account</button>
+                </form>
+                <span class="link" onclick="showPage('login')">Already have an account? Login</span>
+            </div>
+        </div>
+
+        <!-- SUSPENDED ACCOUNT PAGE -->
+        <div id="suspendedPage" class="page hidden">
+            <div class="suspended-card">
+                <div class="suspended-icon">🚫</div>
+                <div class="suspended-title">Account Suspended</div>
+                <p style="color:#666; margin-bottom:20px;">Access to your account has been restricted by the administrator.</p>
+                
+                <img id="suspendProfilePic" src="" class="profile-pic-xl" alt="Profile" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'150\' height=\'150\'%3E%3Crect width=\'150\' height=\'150\' fill=\'%23ddd\'/%3E%3Ctext x=\'75\' y=\'85\' text-anchor=\'middle\' fill=\'%23999\' font-size=\'60\'%3E👤%3C/text%3E%3C/svg%3E'">
+                
+                <h3 id="suspendName" style="color:#0f3460; margin:10px 0;"></h3>
+                <p style="font-size:16px; color:#555; margin-bottom:5px;">Account Number: <span id="suspendAccount" class="highlight"></span></p>
+                <p style="font-size:14px; color:#888; margin-bottom:20px;">Suspended on: <span id="suspendDate"></span></p>
+                
+                <div class="suspended-reason-box">
+                    <h4>Reason for Suspension</h4>
+                    <p id="suspendReasonText">No reason provided.</p>
+                </div>
+                
+                <p style="color:#666; font-size:14px; margin:20px 0;">If you believe this is an error, please contact our support team immediately via email or visit your nearest branch.</p>
+                <button class="btn btn-secondary" onclick="logout()">Back to Login</button>
+            </div>
+        </div>
+
+        <!-- ACCOUNT DASHBOARD -->
+        <div id="dashboardPage" class="page hidden">
+            <div id="google_translate_element" style="text-align:right; margin-bottom:15px;"></div>
+            
+            <div class="dashboard-grid-3">
+                <!-- Profile Card -->
+                <div class="card" style="text-align:center;">
+                    <h3>👤 My Profile</h3>
+                    <img id="dashProfilePic" src="" class="profile-pic" alt="Profile" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23ddd\'/%3E%3Ctext x=\'50\' y=\'55\' text-anchor=\'middle\' fill=\'%23999\' font-size=\'40\'%3E👤%3C/text%3E%3C/svg%3E'">
+                    <h4 id="dashName" style="color:#0f3460; margin:8px 0;"></h4>
+                    <p style="color:#666; font-size:14px;">Acct: <span id="dashAccount" class="highlight"></span></p>
+                    <p style="color:#666; font-size:14px; margin-top:4px;" id="dashEmail"></p>
+                    <br>
+                    <label class="upload-btn">
+                        🔄 Change Photo
+                        <input type="file" id="dashPicInput" accept="image/*" onchange="updateProfilePic(this)">
+                    </label>
+                </div>
+
+                <!-- Balance Card -->
+                <div class="card balance-card">
+                    <h3 style="color: white; opacity: 0.9; position:relative; z-index:1;">Available Balance</h3>
+                    <div class="balance-amount" id="balanceDisplay">$0.00</div>
+                    <div class="balance-sub">Current: <span id="currentBalance">$0.00</span></div>
+                    <div class="balance-sub" style="margin-top:5px; color:#ffc107;">Pending Debits: <span id="pendingDebits">$0.00</span></div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <h3>⚡ Quick Actions</h3>
+                    <button class="btn btn-success" style="margin-bottom:10px;" onclick="scrollToAddMoney()">➕ Add Money</button>
+                    <button class="btn btn-info" onclick="scrollToTransfer()">🔄 Send Money</button>
+                    <button class="btn btn-dark" style="margin-top:10px;" onclick="downloadCustomerStatement()">📄 Download Statement</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Transfer Money -->
+                <div class="card" id="transferCard">
+                    <h3>🌐 Send Money</h3>
+                    <div class="info-box">
+                        💡 All transfers require admin approval. External transfers can be sent to any bank worldwide.
+                    </div>
+                    <form id="transferForm" onsubmit="handleTransfer(event)">
+                        <label class="toggle-switch" onclick="toggleExternal()">
+                            <input type="checkbox" id="isExternal">
+                            <span style="font-weight:600; color:#0f3460;">This is an External Bank Transfer (International/Domestic)</span>
+                        </label>
+                        
+                        <div class="external-fields" id="externalFields">
+                            <div class="form-group">
+                                <label>Bank Name</label>
+                                <input type="text" id="extBankName" placeholder="e.g. Bank of America">
+                            </div>
+                            <div class="form-group">
+                                <label>SWIFT / IBAN Code</label>
+                                <input type="text" id="extSwift" placeholder="e.g. BOFAUS3N">
+                            </div>
+                            <div class="form-group">
+                                <label>Account Holder Name</label>
+                                <input type="text" id="extHolder" placeholder="Full name of recipient">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Recipient Account Number</label>
+                            <input type="text" id="recipientAccount" placeholder="Enter account number" required maxlength="20">
+                        </div>
+                        <div class="form-group">
+                            <label>Amount ($)</label>
+                            <input type="number" id="transferAmount" placeholder="Enter amount" required min="1" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Description / Note</label>
+                            <input type="text" id="transferDesc" placeholder="What is this for?" required>
+                        </div>
+                        <button type="submit" class="btn">Submit Transfer Request</button>
+                    </form>
+                </div>
+
+                <!-- Add Money -->
+                <div class="card" id="addMoneyCard">
+                    <h3>💰 Add Money to Account</h3>
+                    <div class="info-box">
+                        💡 Deposit requests are reviewed by admin before crediting your account.
+                    </div>
+                    <form id="depositForm" onsubmit="handleDeposit(event)">
+                        <div class="form-group">
+                            <label>Amount to Deposit ($)</label>
+                            <input type="number" id="depositAmount" placeholder="Enter amount" required min="10" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Source / Method</label>
+                            <select id="depositSource" required>
+                                <option value="">Select source...</option>
+                                <option value="Bank Wire">Bank Wire Transfer</option>
+                                <option value="Credit Card">Credit / Debit Card</option>
+                                <option value="Crypto">Cryptocurrency</option>
+                                <option value="Cash Deposit">Cash Deposit</option>
+                                <option value="Check">Check Deposit</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Reference / Transaction ID (Optional)</label>
+                            <input type="text" id="depositRef" placeholder="Any reference number">
+                        </div>
+                        <button type="submit" class="btn btn-success">Request Deposit</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>📋 Transaction History</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Details</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>💬 Customer Support Chat</h3>
+                    <div class="chat-box" id="chatBox"></div>
+                    <div class="chat-input-group">
+                        <input type="text" id="chatInput" placeholder="Describe your complaint or question..." onkeypress="if(event.key==='Enter')sendChat()">
+                        <button class="btn" style="width: auto; padding: 12px 24px;" onclick="sendChat()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL -->
+        <div id="adminPage" class="page hidden">
+            <h2 style="color: white; margin-bottom: 25px; text-align:center;">🛡️ SecureBank Admin Control Center</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalAccounts">0</div>
+                    <div>Customer Accounts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTransactions">0</div>
+                    <div>Total Transactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingCount">0</div>
+                    <div>Pending Approval</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalVolume">$0</div>
+                    <div>Total Volume</div>
+                </div>
+            </div>
+
+            <div class="admin-grid">
+                <div class="card">
+                    <h3 class="section-title">👥 Account Management</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Profile</th>
+                                    <th>Account</th>
+                                    <th>Name</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="section-title">🔄 Transaction Approval Queue</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type</th>
+                                    <th>From → To</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTransactionTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN CHAT MONITOR -->
+            <div class="card" style="margin-top: 20px;">
+                <h3 class="section-title">💬 Customer Support Chat Monitor</h3>
+                <div class="info-box" style="margin-bottom:15px;">
+                    Select a customer from the sidebar to view their full conversation history and reply directly. Unread conversations are highlighted in red.
+                </div>
+                <div class="admin-chat-layout">
+                    <div class="chat-sidebar" id="chatSidebar">
+                        <div class="empty-state">Loading conversations...</div>
+                    </div>
+                    <div class="chat-main">
+                        <div class="chat-header" id="chatHeader">
+                            <span>Select a conversation</span>
+                            <span style="font-size:12px; opacity:0.8;">SecureBank Support</span>
+                        </div>
+                        <div class="chat-messages-area" id="adminChatMessages">
+                            <div class="empty-state">👈 Select a customer from the sidebar to view messages</div>
+                        </div>
+                        <div class="chat-footer" id="chatFooter" style="display:none;">
+                            <input type="text" id="adminChatInput" placeholder="Type your reply..." style="flex:1; padding:10px; border:2px solid #e0e0e0; border-radius:8px;" onkeypress="if(event.key==='Enter')sendAdminChatReply()">
+                            <button class="btn btn-sm" style="width:auto;" onclick="sendAdminChatReply()">Reply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-grid" style="margin-top: 20px;">
+                <div class="card">
+                    <h3 class="section-title">💵 Direct Credit to Account</h3>
+                    <div class="info-box" style="background:#d4edda; border-color:#28a745; color:#155724;">
+                        This will instantly credit the selected account and notify the customer.
+                    </div>
+                    <div class="form-group">
+                        <label>Select Account</label>
+                        <select id="creditAccount"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount to Credit ($)</label>
+                        <input type="number" id="creditAmount" placeholder="Enter amount" min="1" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Reason / Note</label>
+                        <input type="text" id="creditReason" placeholder="e.g. Refund, Bonus, Correction">
+                    </div>
+                    <button class="btn btn-success btn-sm" onclick="adminCredit()">💳 Credit Account Instantly</button>
+                </div>
+
+                <div class="card">
+                    <h3 class="section-title">📨 Broadcast Message</h3>
+                    <div class="form-group">
+                        <label>Select Account (or All)</label>
+                        <select id="messageAccount">
+                            <option value="ALL">📢 All Accounts</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Message Content</label>
+                        <textarea id="adminMessage" rows="3" placeholder="Type message to send..."></textarea>
+                    </div>
+                    <button class="btn btn-info btn-sm" onclick="sendAdminMessage()">📤 Send Message</button>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3 class="section-title">📊 Generate Account Statement</h3>
+                <div style="display:flex; gap:15px; align-items:end; flex-wrap:wrap;">
+                     <div class="form-group" style="flex:1; min-width:200px;">
+                        <label>Account Number</label>
+                        <select id="statementAccount"></select>
+                    </div>
+                    <button class="btn btn-sm" onclick="generateStatement()" style="margin-bottom:15px;">Generate Statement</button>
+                </div>
+                <div id="statementResult" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p style="font-size:18px; font-weight:bold; color:#0f3460;">🏦Continental Bank</p>
+            <p style="margin-top:8px; font-size:14px;">Your Trusted Partner in Global Finance</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact Us</a>
+                <a href="#">Help Center</a>
+                <a href="#">Security</a>
+            </div>
+            <p style="margin-top:15px; font-size:12px; color:#888;">
+                © 2026 Continental Inc. All rights reserved. Licensed and regulated by the Global Financial Services Authority.<br>
+                SWIFT: SCBKUS33 | FDIC Insured | Member of World Banking Federation
+            </p>
+        </div>
+    </div>
+
+    <!-- Off-screen PDF workspace -->
+    <div id="pdfWorkspace"></div>
+
+    <script>
+        // ==================== DATA STORE ====================
+        const DB = {
+            getAccounts: () => JSON.parse(localStorage.getItem('sb_accounts') || '[]'),
+            setAccounts: (data) => localStorage.setItem('sb_accounts', JSON.stringify(data)),
+            getTransactions: () => JSON.parse(localStorage.getItem('sb_transactions') || '[]'),
+            setTransactions: (data) => localStorage.setItem('sb_transactions', JSON.stringify(data)),
+            getMessages: () => JSON.parse(localStorage.getItem('sb_messages') || '[]'),
+            setMessages: (data) => localStorage.setItem('sb_messages', JSON.stringify(data)),
+            getCurrentUser: () => JSON.parse(localStorage.getItem('sb_current') || 'null'),
+            setCurrentUser: (data) => localStorage.setItem('sb_current', JSON.stringify(data)),
+            
+            initDefaults: function() {
+                if (this.getAccounts().length === 0) {
+                    const defaultAccounts = [{
+                        accountNumber: '1000000001',
+                        fullName: 'System Administrator',
+                        email: 'admin@securebank.com',
+                        phone: '0000000000',
+                        password: 'admin123',
+                        balance: 999999,
+                        status: 'active',
+                        isAdmin: true,
+                        profilePicture: null,
+                        suspensionReason: null,
+                        suspendedAt: null
+                    }];
+                    this.setAccounts(defaultAccounts);
+                }
+            }
+        };
+
+        DB.initDefaults();
+
+        let currentUser = DB.getCurrentUser();
+        let isAdmin = false;
+        let signupPicData = null;
+        let selectedChatAccount = null;
+        let pendingSuspendAccount = null;
+
+        // ==================== NAVIGATION ====================
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById('suspendModal').classList.add('hidden');
+            
+            if (page === 'login') {
+                document.getElementById('loginPage').classList.remove('hidden');
+                updateNav(false);
+            } else if (page === 'signup') {
+                document.getElementById('signupPage').classList.remove('hidden');
+                updateNav(false);
+            } else if (page === 'adminLogin') {
+                document.getElementById('adminLoginPage').classList.remove('hidden');
+                updateNav(false);
+            } else if (page === 'suspended') {
+                document.getElementById('suspendedPage').classList.remove('hidden');
+                updateNav(false);
+                loadSuspendedPage();
+            } else if (page === 'dashboard') {
+                if (!currentUser) { showPage('login'); return; }
+                document.getElementById('dashboardPage').classList.remove('hidden');
+                loadDashboard();
+                updateNav(true);
+            } else if (page === 'admin') {
+                document.getElementById('adminPage').classList.remove('hidden');
+                loadAdminPanel();
+                updateNav(true, true);
+            }
+        }
+
+        function updateNav(loggedIn, admin = false) {
+            const nav = document.getElementById('navLinks');
+            if (loggedIn) {
+                if (admin) {
+                    nav.innerHTML = `
+                        <button onclick="showPage('admin')">Admin Panel</button>
+                        <button onclick="logout()">Logout</button>
+                    `;
+                } else {
+                    nav.innerHTML = `
+                        <button onclick="showPage('dashboard')">My Account</button>
+                        <button onclick="logout()">Logout</button>
+                    `;
+                }
+            } else {
+                nav.innerHTML = `
+                    <button onclick="showPage('login')">Login</button>
+                    <button onclick="showPage('signup')">Sign Up</button>
+                `;
+            }
+        }
+
+        function scrollToTransfer() {
+            document.getElementById('transferCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToAddMoney() {
+            document.getElementById('addMoneyCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== PROFILE PICTURE ====================
+        function previewSignupPic(input) {
+            if (input.files && input.files[0]) {
+                if (input.files[0].size > 500 * 1024) {
+                    showToast('Image must be less than 500KB', 'error');
+                    input.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    signupPicData = e.target.result;
+                    document.getElementById('signupPreview').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function updateProfilePic(input) {
+            if (!input.files || !input.files[0]) return;
+            if (input.files[0].size > 500 * 1024) {
+                showToast('Image must be less than 500KB', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const accounts = DB.getAccounts();
+                const idx = accounts.findIndex(a => a.accountNumber === currentUser.accountNumber);
+                if (idx > -1) {
+                    accounts[idx].profilePicture = e.target.result;
+                    DB.setAccounts(accounts);
+                    currentUser = accounts[idx];
+                    DB.setCurrentUser(currentUser);
+                    document.getElementById('dashProfilePic').src = e.target.result;
+                    showToast('Profile picture updated', 'success');
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        // ==================== AUTH ====================
+        function generateAccountNumber() {
+            return Math.floor(1000000000 + Math.random() * 9000000000).toString();
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const accounts = DB.getAccounts();
+            
+            const newAccount = {
+                accountNumber: generateAccountNumber(),
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                password: document.getElementById('signupPassword').value,
+                balance: parseFloat(document.getElementById('initialDeposit').value) || 0,
+                status: 'active',
+                isAdmin: false,
+                profilePicture: signupPicData,
+                suspensionReason: null,
+                suspendedAt: null
+            };
+
+            accounts.push(newAccount);
+            DB.setAccounts(accounts);
+
+            const transactions = DB.getTransactions();
+            transactions.push({
+                id: Date.now(),
+                type: 'deposit',
+                from: 'SYSTEM',
+                to: newAccount.accountNumber,
+                amount: newAccount.balance,
+                description: 'Initial Account Opening Deposit',
+                status: 'approved',
+                date: new Date().toLocaleString(),
+                timestamp: Date.now(),
+                isExternal: false
+            });
+            DB.setTransactions(transactions);
+
+            showToast(`Account created! Your number: ${newAccount.accountNumber}`, 'success');
+            document.getElementById('loginAccount').value = newAccount.accountNumber;
+            signupPicData = null;
+            showPage('login');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const acc = document.getElementById('loginAccount').value;
+            const pass = document.getElementById('loginPassword').value;
+            
+            const accounts = DB.getAccounts();
+            const user = accounts.find(a => a.accountNumber === acc && a.password === pass);
+
+            if (user) {
+                currentUser = user;
+                DB.setCurrentUser(user);
+                
+                if (user.status === 'suspended') {
+                    showPage('suspended');
+                    return;
+                }
+                
+                showPage('dashboard');
+                showToast(`Welcome, ${user.fullName}!`, 'success');
+            } else {
+                showToast('Invalid credentials', 'error');
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+            
+            const accounts = DB.getAccounts();
+            const admin = accounts.find(a => a.isAdmin && a.email === user && a.password === pass);
+
+            if (admin) {
+                isAdmin = true;
+                currentUser = admin;
+                DB.setCurrentUser(admin);
+                showPage('admin');
+                showToast('Admin access granted', 'success');
+            } else {
+                showToast('Invalid admin credentials', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            isAdmin = false;
+            DB.setCurrentUser(null);
+            showPage('login');
+            showToast('Logged out', 'success');
+        }
+
+        // ==================== SUSPENDED PAGE ====================
+        function loadSuspendedPage() {
+            if (!currentUser) { showPage('login'); return; }
+            
+            document.getElementById('suspendName').textContent = currentUser.fullName;
+            document.getElementById('suspendAccount').textContent = currentUser.accountNumber;
+            document.getElementById('suspendDate').textContent = currentUser.suspendedAt || new Date().toLocaleDateString();
+            document.getElementById('suspendReasonText').textContent = currentUser.suspensionReason || 'Your account has been suspended due to a violation of our terms of service or suspicious activity detected by our security team.';
+            
+            if (currentUser.profilePicture) {
+                document.getElementById('suspendProfilePic').src = currentUser.profilePicture;
+            }
+        }
+
+        // ==================== BALANCE HELPERS ====================
+        function getPendingDebits(accountNumber) {
+            return DB.getTransactions()
+                .filter(t => t.from === accountNumber && t.status === 'pending' && t.type === 'transfer')
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
+
+        function getAvailableBalance(accountNumber) {
+            const accounts = DB.getAccounts();
+            const account = accounts.find(a => a.accountNumber === accountNumber);
+            if (!account) return 0;
+            return account.balance - getPendingDebits(accountNumber);
+        }
+
+        // ==================== DASHBOARD ====================
+        function loadDashboard() {
+            if (!currentUser) return;
+            const accounts = DB.getAccounts();
+            const freshUser = accounts.find(a => a.accountNumber === currentUser.accountNumber);
+            if (freshUser) currentUser = freshUser;
+
+            document.getElementById('dashName').textContent = currentUser.fullName;
+            document.getElementById('dashAccount').textContent = currentUser.accountNumber;
+            document.getElementById('dashEmail').textContent = currentUser.email;
+            if (currentUser.profilePicture) {
+                document.getElementById('dashProfilePic').src = currentUser.profilePicture;
+            }
+
+            const pending = getPendingDebits(currentUser.accountNumber);
+            const available = getAvailableBalance(currentUser.accountNumber);
+            document.getElementById('balanceDisplay').textContent = `$${available.toFixed(2)}`;
+            document.getElementById('currentBalance').textContent = `$${currentUser.balance.toFixed(2)}`;
+            document.getElementById('pendingDebits').textContent = `$${pending.toFixed(2)}`;
+
+            loadTransactions();
+            loadChat();
+        }
+
+        function loadTransactions() {
+            const transactions = DB.getTransactions().filter(t => 
+                t.from === currentUser.accountNumber || t.to === currentUser.accountNumber
+            ).sort((a,b) => b.timestamp - a.timestamp);
+
+            const tbody = document.getElementById('transactionTable');
+            tbody.innerHTML = '';
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;padding:20px;">No transactions yet</td></tr>';
+                return;
+            }
+
+            transactions.slice(0, 12).forEach(t => {
+                const isDebit = t.from === currentUser.accountNumber && t.type !== 'deposit';
+                const isAdminCredit = t.type === 'admin_credit';
+                const color = isDebit ? '#dc3545' : (isAdminCredit ? '#e94560' : '#28a745');
+                const sign = isDebit ? '-' : '+';
+                const typeClass = t.isExternal ? 'badge-external' : (t.type === 'deposit' ? 'badge-deposit' : (t.type === 'admin_credit' ? 'badge-admin' : 'badge-transfer'));
+                const typeLabel = t.isExternal ? 'External' : t.type;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-size:12px; white-space:nowrap;">${t.date}</td>
+                        <td><span class="badge-type ${typeClass}">${typeLabel}</span></td>
+                        <td style="font-size:13px;">
+                            ${t.description}<br>
+                            <small style="color:#888;">${t.from === currentUser.accountNumber ? 'To: ' + t.to : 'From: ' + t.from}</small>
+                            ${t.isExternal ? '<br><small style="color:#856404;">🏦 ' + (t.bankName || 'External Bank') + '</small>' : ''}
+                        </td>
+                        <td style="color: ${color}; font-weight:700; white-space:nowrap;">${sign}$${t.amount.toFixed(2)}</td>
+                        <td><span class="status ${t.status}">${t.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ==================== EXTERNAL TRANSFER TOGGLE ====================
+        function toggleExternal() {
+            const checkbox = document.getElementById('isExternal');
+            const fields = document.getElementById('externalFields');
+            fields.style.display = checkbox.checked ? 'block' : 'none';
+            const accInput = document.getElementById('recipientAccount');
+            accInput.placeholder = checkbox.checked ? "Enter any international account number" : "Enter 10-digit account number";
+        }
+
+        // ==================== TRANSFER ====================
+        function handleTransfer(e) {
+            e.preventDefault();
+            const isExternal = document.getElementById('isExternal').checked;
+            const to = document.getElementById('recipientAccount').value.trim();
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+            const desc = document.getElementById('transferDesc').value.trim();
+
+            if (!to) {
+                showToast('Please enter recipient account', 'error');
+                return;
+            }
+
+            const available = getAvailableBalance(currentUser.accountNumber);
+            if (available < amount) {
+                showToast('Insufficient available balance', 'error');
+                return;
+            }
+
+            const transactions = DB.getTransactions();
+            const newTx = {
+                id: Date.now(),
+                type: 'transfer',
+                from: currentUser.accountNumber,
+                to: to,
+                amount: amount,
+                description: desc,
+                status: 'pending',
+                date: new Date().toLocaleString(),
+                timestamp: Date.now(),
+                isExternal: isExternal
+            };
+
+            if (isExternal) {
+                newTx.bankName = document.getElementById('extBankName').value || 'Unspecified Bank';
+                newTx.swiftCode = document.getElementById('extSwift').value || 'N/A';
+                newTx.accountHolder = document.getElementById('extHolder').value || 'N/A';
+            }
+
+            transactions.push(newTx);
+            DB.setTransactions(transactions);
+
+            showToast('Transfer submitted for admin approval', 'success');
+            document.getElementById('transferForm').reset();
+            document.getElementById('externalFields').style.display = 'none';
+            loadDashboard();
+        }
+
+        // ==================== DEPOSIT ====================
+        function handleDeposit(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            const source = document.getElementById('depositSource').value;
+            const ref = document.getElementById('depositRef').value.trim();
+
+            const transactions = DB.getTransactions();
+            transactions.push({
+                id: Date.now(),
+                type: 'deposit',
+                from: source,
+                to: currentUser.accountNumber,
+                amount: amount,
+                description: `Deposit via ${source}` + (ref ? ` (Ref: ${ref})` : ''),
+                status: 'pending',
+                date: new Date().toLocaleString(),
+                timestamp: Date.now(),
+                isExternal: false,
+                reference: ref
+            });
+            DB.setTransactions(transactions);
+
+            showToast('Deposit request submitted. Awaiting admin approval.', 'success');
+            document.getElementById('depositForm').reset();
+            loadDashboard();
+        }
+
+        // ==================== CHAT ====================
+        function loadChat() {
+            const messages = DB.getMessages().filter(m => 
+                m.account === currentUser.accountNumber || (m.account === 'ALL' && m.sender === 'admin')
+            ).sort((a,b) => a.timestamp - b.timestamp);
+            
+            const box = document.getElementById('chatBox');
+            box.innerHTML = '';
+            
+            messages.forEach(m => {
+                const isUser = m.sender === 'user';
+                box.innerHTML += `
+                    <div class="chat-message ${isUser ? 'user' : 'admin'}">
+                        <strong>${isUser ? 'You' : 'Support Team'}</strong><br>
+                        ${m.text}
+                        <div style="font-size:11px; opacity:0.7; margin-top:4px;">${m.time}</div>
+                    </div>
+                `;
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const messages = DB.getMessages();
+            messages.push({
+                account: currentUser.accountNumber,
+                sender: 'user',
+                text: text,
+                time: new Date().toLocaleString(),
+                timestamp: Date.now()
+            });
+            DB.setMessages(messages);
+            
+            input.value = '';
+            loadChat();
+            
+            setTimeout(() => {
+                const msgs = DB.getMessages();
+                msgs.push({
+                    account: currentUser.accountNumber,
+                    sender: 'admin',
+                    text: 'Thank you for contacting us. An admin will review your message and respond shortly. For urgent issues, please mention "URGENT" in your message.',
+                    time: new Date().toLocaleString(),
+                    timestamp: Date.now()
+                });
+                DB.setMessages(msgs);
+                if (!document.getElementById('dashboardPage').classList.contains('hidden')) {
+                    loadChat();
+                    showToast('New message from support', 'success');
+                }
+            }, 1500);
+        }
+
+        // ==================== ADMIN CHAT MONITOR ====================
+        function loadAdminChatSidebar() {
+            const accounts = DB.getAccounts().filter(a => !a.isAdmin);
+            const allMessages = DB.getMessages();
+            const sidebar = document.getElementById('chatSidebar');
+            
+            const activeAccounts = new Set(allMessages.map(m => m.account).filter(acc => acc !== 'ALL'));
+            
+            sidebar.innerHTML = '';
+            
+            if (activeAccounts.size === 0) {
+                sidebar.innerHTML = '<div class="empty-state">No customer messages yet</div>';
+                return;
+            }
+
+            activeAccounts.forEach(accNum => {
+                const account = accounts.find(a => a.accountNumber === accNum);
+                if (!account) return;
+                
+                const msgs = allMessages.filter(m => m.account === accNum).sort((a,b) => a.timestamp - b.timestamp);
+                const lastMsg = msgs[msgs.length - 1];
+                const unreadCount = msgs.filter(m => m.sender === 'user' && !m.readByAdmin).length;
+                const isActive = selectedChatAccount === accNum;
+                
+                const pic = account.profilePicture ? `<img src="${account.profilePicture}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #e94560;">` : `<div style="width:36px;height:36px;border-radius:50%;background:#0f3460;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;">${account.fullName.charAt(0)}</div>`;
+                
+                sidebar.innerHTML += `
+                    <div class="chat-sidebar-item ${isActive ? 'active' : ''} ${unreadCount > 0 ? 'unread' : ''}" onclick="selectChatAccount('${accNum}')">
+                        ${pic}
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${account.fullName}</div>
+                            <div style="font-size:12px; color:#666; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${lastMsg ? lastMsg.text.substring(0, 30) + '...' : ''}</div>
+                        </div>
+                        ${unreadCount > 0 ? `<span class="unread-badge">${unreadCount}</span>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function selectChatAccount(accNum) {
+            selectedChatAccount = accNum;
+            loadAdminChatSidebar();
+            loadAdminChatMessages(accNum);
+        }
+
+        function loadAdminChatMessages(accNum) {
+            const accounts = DB.getAccounts();
+            const account = accounts.find(a => a.accountNumber === accNum);
+            const allMessages = DB.getMessages();
+            
+            let updated = false;
+            allMessages.forEach(m => {
+                if (m.account === accNum && m.sender === 'user' && !m.readByAdmin) {
+                    m.readByAdmin = true;
+                    updated = true;
+                }
+            });
+            if (updated) {
+                DB.setMessages(allMessages);
+                loadAdminChatSidebar();
+            }
+
+            const messages = allMessages.filter(m => m.account === accNum).sort((a,b) => a.timestamp - a.timestamp);
+            
+            document.getElementById('chatHeader').innerHTML = `
+                <span>💬 ${account ? account.fullName : accNum} <small style="opacity:0.7;">(${accNum})</small></span>
+                <span style="font-size:12px; opacity:0.8;">${messages.length} messages</span>
+            `;
+            
+            const area = document.getElementById('adminChatMessages');
+            area.innerHTML = '';
+            
+            if (messages.length === 0) {
+                area.innerHTML = '<div class="empty-state">No messages yet</div>';
+            } else {
+                messages.forEach(m => {
+                    if (m.sender === 'user') {
+                        area.innerHTML += `
+                            <div class="chat-customer-msg">
+                                <div style="font-size:12px; opacity:0.8; margin-bottom:4px;"><strong>Customer</strong> • ${m.time}</div>
+                                ${m.text}
+                            </div>
+                        `;
+                    } else {
+                        area.innerHTML += `
+                            <div class="chat-admin-msg">
+                                <div style="font-size:12px; color:#666; margin-bottom:4px;"><strong>Support Team</strong> • ${m.time}</div>
+                                ${m.text}
+                            </div>
+                        `;
+                    }
+                });
+            }
+            
+            document.getElementById('chatFooter').style.display = 'flex';
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function sendAdminChatReply() {
+            const input = document.getElementById('adminChatInput');
+            const text = input.value.trim();
+            if (!text || !selectedChatAccount) return;
+
+            const messages = DB.getMessages();
+            messages.push({
+                account: selectedChatAccount,
+                sender: 'admin',
+                text: text,
+                time: new Date().toLocaleString(),
+                timestamp: Date.now(),
+                readByAdmin: true
+            });
+            DB.setMessages(messages);
+            
+            input.value = '';
+            loadAdminChatMessages(selectedChatAccount);
+            loadAdminChatSidebar();
+            showToast('Reply sent to customer', 'success');
+        }
+
+        // ==================== ADMIN PANEL ====================
+        function loadAdminPanel() {
+            const accounts = DB.getAccounts();
+            const transactions = DB.getTransactions();
+
+            const customers = accounts.filter(a => !a.isAdmin);
+            const pendingTx = transactions.filter(t => t.status === 'pending');
+            const volume = transactions.filter(t => t.status === 'approved').reduce((s, t) => s + t.amount, 0);
+            
+            document.getElementById('totalAccounts').textContent = customers.length;
+            document.getElementById('totalTransactions').textContent = transactions.length;
+            document.getElementById('pendingCount').textContent = pendingTx.length;
+            document.getElementById('totalVolume').textContent = '$' + volume.toLocaleString(undefined, {maximumFractionDigits:0});
+
+            const accTbody = document.getElementById('accountsTable');
+            accTbody.innerHTML = '';
+            
+            const msgSelect = document.getElementById('messageAccount');
+            const creditSelect = document.getElementById('creditAccount');
+            const stmtSelect = document.getElementById('statementAccount');
+            
+            const allOpt = msgSelect.querySelector('option[value="ALL"]');
+            msgSelect.innerHTML = '';
+            if (allOpt) msgSelect.appendChild(allOpt);
+            else msgSelect.innerHTML = '<option value="ALL">📢 All Accounts</option>';
+            
+            creditSelect.innerHTML = '';
+            stmtSelect.innerHTML = '';
+
+            customers.forEach(a => {
+                const pic = a.profilePicture ? `<img src="${a.profilePicture}" class="profile-pic-small" onerror="this.style.display='none'">` : '👤';
+                
+                accTbody.innerHTML += `
+                    <tr>
+                        <td>${pic}</td>
+                        <td style="font-weight:600;">${a.accountNumber}</td>
+                        <td>${a.fullName}</td>
+                        <td>$${a.balance.toFixed(2)}</td>
+                        <td><span class="status ${a.status}">${a.status}</span></td>
+                        <td class="action-buttons">
+                            <button class="btn-warning" style="background:#ffc107; color:#000;" onclick="openSuspendModal('${a.accountNumber}')">Suspend</button>
+                            <button class="btn-success" style="background:#28a745;" onclick="activateAccount('${a.accountNumber}')">Activate</button>
+                        </td>
+                    </tr>
+                `;
+                
+                const opt = `<option value="${a.accountNumber}">${a.accountNumber} - ${a.fullName}</option>`;
+                msgSelect.innerHTML += opt;
+                creditSelect.innerHTML += opt;
+                stmtSelect.innerHTML += opt;
+            });
+
+            if (accTbody.innerHTML === '') {
+                accTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">No customer accounts</td></tr>';
+            }
+
+            const transTbody = document.getElementById('adminTransactionTable');
+            transTbody.innerHTML = '';
+            
+            transactions.sort((a,b) => b.timestamp - a.timestamp).forEach(t => {
+                const typeBadge = t.isExternal ? '<span class="badge-type badge-external">Ext</span>' : 
+                                 (t.type === 'deposit' ? '<span class="badge-type badge-deposit">Dep</span>' : 
+                                 '<span class="badge-type badge-transfer">Tx</span>');
+                
+                const details = t.isExternal ? 
+                    `${t.to}<br><small style="color:#856404;">🏦 ${t.bankName || ''} | ${t.swiftCode || ''}</small>` : 
+                    `${t.from} → ${t.to}`;
+                
+                transTbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight:600;">#${t.id}</td>
+                        <td>${typeBadge}<br><small style="text-transform:capitalize;">${t.type}</small></td>
+                        <td style="font-size:13px;">${details}</td>
+                        <td style="font-weight:700;">$${t.amount.toFixed(2)}</td>
+                        <td><span class="status ${t.status}">${t.status}</span></td>
+                        <td class="action-buttons">
+                            ${t.status === 'pending' ? `
+                                <button class="btn-success" style="background:#28a745;" onclick="approveTransaction(${t.id})">Approve</button>
+                                <button class="btn-danger" style="background:#dc3545;" onclick="rejectTransaction(${t.id})">Reject</button>
+                            ` : '<span style="color:#999; font-size:12px;">Processed</span>'}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (transTbody.innerHTML === '') {
+                transTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">No transactions</td></tr>';
+            }
+
+            loadAdminChatSidebar();
+        }
+
+        // ==================== SUSPEND MODAL ====================
+        function openSuspendModal(accNum) {
+            pendingSuspendAccount = accNum;
+            document.getElementById('suspendReasonInput').value = '';
+            document.getElementById('suspendModal').classList.remove('hidden');
+        }
+
+        function closeSuspendModal() {
+            pendingSuspendAccount = null;
+            document.getElementById('suspendModal').classList.add('hidden');
+        }
+
+        function confirmSuspend() {
+            const reason = document.getElementById('suspendReasonInput').value.trim();
+            if (!reason) {
+                showToast('Please provide a suspension reason', 'error');
+                return;
+            }
+            if (!pendingSuspendAccount) return;
+            
+            const accounts = DB.getAccounts();
+            const idx = accounts.findIndex(a => a.accountNumber === pendingSuspendAccount);
+            if (idx > -1) {
+                accounts[idx].status = 'suspended';
+                accounts[idx].suspensionReason = reason;
+                accounts[idx].suspendedAt = new Date().toLocaleString();
+                DB.setAccounts(accounts);
+                
+                const messages = DB.getMessages();
+                messages.push({
+                    account: pendingSuspendAccount,
+                    sender: 'admin',
+                    text: `🚫 ALERT: Your account has been SUSPENDED. Reason: ${reason}. Please contact support immediately.`,
+                    time: new Date().toLocaleString(),
+                    timestamp: Date.now()
+                });
+                DB.setMessages(messages);
+                
+                showToast(`Account ${pendingSuspendAccount} suspended. Customer notified.`, 'warning');
+                closeSuspendModal();
+                loadAdminPanel();
+            }
+        }
+
+        function activateAccount(accNum) {
+            const accounts = DB.getAccounts();
+            const idx = accounts.findIndex(a => a.accountNumber === accNum);
+            if (idx > -1) {
+                accounts[idx].status = 'active';
+                accounts[idx].suspensionReason = null;
+                accounts[idx].suspendedAt = null;
+                DB.setAccounts(accounts);
+                
+                const messages = DB.getMessages();
+                messages.push({
+                    account: accNum,
+                    sender: 'admin',
+                    text: '✅ NOTICE: Your account has been REACTIVATED by the administrator. All services are now restored.',
+                    time: new Date().toLocaleString(),
+                    timestamp: Date.now()
+                });
+                DB.setMessages(messages);
+                
+                showToast(`Account ${accNum} activated. Customer notified.`, 'success');
+                loadAdminPanel();
+            }
+        }
+
+        function approveTransaction(id) {
+            const transactions = DB.getTransactions();
+            const t = transactions.find(x => x.id === id);
+            if (!t || t.status !== 'pending') return;
+            
+            const accounts = DB.getAccounts();
+            
+            if (t.type === 'transfer') {
+                const senderIdx = accounts.findIndex(a => a.accountNumber === t.from);
+                if (senderIdx === -1 || accounts[senderIdx].balance < t.amount) {
+                    showToast('Sender has insufficient funds!', 'error');
+                    return;
+                }
+                accounts[senderIdx].balance -= t.amount;
+                
+                if (!t.isExternal) {
+                    const recIdx = accounts.findIndex(a => a.accountNumber === t.to);
+                    if (recIdx > -1) {
+                        accounts[recIdx].balance += t.amount;
+                    }
+                }
+                
+                DB.setAccounts(accounts);
+                
+            } else if (t.type === 'deposit') {
+                const recIdx = accounts.findIndex(a => a.accountNumber === t.to);
+                if (recIdx > -1) {
+                    accounts[recIdx].balance += t.amount;
+                }
+                DB.setAccounts(accounts);
+            }
+            
+            t.status = 'approved';
+            DB.setTransactions(transactions);
+            
+            const messages = DB.getMessages();
+            const notifyAccount = t.type === 'transfer' ? t.from : t.to;
+            messages.push({
+                account: notifyAccount,
+                sender: 'admin',
+                text: `✅ Your ${t.type} request #${id} of $${t.amount.toFixed(2)} has been APPROVED.` + (t.isExternal ? ' (External transfer processed)' : ''),
+                time: new Date().toLocaleString(),
+                timestamp: Date.now()
+            });
+            
+            if (t.type === 'transfer' && !t.isExternal) {
+                const rec = accounts.find(a => a.accountNumber === t.to);
+                if (rec && !rec.isAdmin) {
+                    messages.push({
+                        account: t.to,
+                        sender: 'admin',
+                        text: `💰 You received $${t.amount.toFixed(2)} from ${t.from} (Transaction #${id}).`,
+                        time: new Date().toLocaleString(),
+                        timestamp: Date.now()
+                    });
+                }
+            }
+            DB.setMessages(messages);
+            
+            showToast(`Transaction #${id} approved`, 'success');
+            loadAdminPanel();
+        }
+
+        function rejectTransaction(id) {
+            const transactions = DB.getTransactions();
+            const t = transactions.find(x => x.id === id);
+            if (!t || t.status !== 'pending') return;
+            
+            t.status = 'rejected';
+            DB.setTransactions(transactions);
+
+            const messages = DB.getMessages();
+            messages.push({
+                account: t.type === 'transfer' ? t.from : t.to,
+                sender: 'admin',
+                text: `❌ Your ${t.type} request #${id} of $${t.amount.toFixed(2)} has been REJECTED. If you believe this is an error, please contact support.`,
+                time: new Date().toLocaleString(),
+                timestamp: Date.now()
+            });
+            DB.setMessages(messages);
+            
+            showToast(`Transaction #${id} rejected`, 'warning');
+            loadAdminPanel();
+        }
+
+        function adminCredit() {
+            const acc = document.getElementById('creditAccount').value;
+            const amount = parseFloat(document.getElementById('creditAmount').value);
+            const reason = document.getElementById('creditReason').value.trim();
+            
+            if (!acc || !amount || amount <= 0) {
+                showToast('Please select account and enter valid amount', 'error');
+                return;
+            }
+            
+            const accounts = DB.getAccounts();
+            const idx = accounts.findIndex(a => a.accountNumber === acc);
+            if (idx > -1) {
+                accounts[idx].balance += amount;
+                DB.setAccounts(accounts);
+                
+                const transactions = DB.getTransactions();
+                transactions.push({
+                    id: Date.now(),
+                    type: 'admin_credit',
+                    from: 'ADMIN',
+                    to: acc,
+                    amount: amount,
+                    description: reason || 'Administrative Credit',
+                    status: 'approved',
+                    date: new Date().toLocaleString(),
+                    timestamp: Date.now(),
+                    isExternal: false
+                });
+                DB.setTransactions(transactions);
+                
+                const messages = DB.getMessages();
+                messages.push({
+                    account: acc,
+                    sender: 'admin',
+                    text: `💳 Your account has been credited with $${amount.toFixed(2)} by the administrator. Reason: ${reason || 'Administrative adjustment'}`,
+                    time: new Date().toLocaleString(),
+                    timestamp: Date.now()
+                });
+                DB.setMessages(messages);
+                
+                document.getElementById('creditAmount').value = '';
+                document.getElementById('creditReason').value = '';
+                showToast(`Successfully credited $${amount.toFixed(2)} to ${acc}`, 'success');
+                loadAdminPanel();
+            }
+        }
+
+        function sendAdminMessage() {
+            const acc = document.getElementById('messageAccount').value;
+            const text = document.getElementById('adminMessage').value.trim();
+            
+            if (!text) {
+                showToast('Please enter a message', 'error');
+                return;
+            }
+            
+            const messages = DB.getMessages();
+            const time = new Date().toLocaleString();
+            
+            if (acc === 'ALL') {
+                const accounts = DB.getAccounts().filter(a => !a.isAdmin);
+                accounts.forEach(a => {
+                    messages.push({
+                        account: a.accountNumber,
+                        sender: 'admin',
+                        text: `📢 BROADCAST: ${text}`,
+                        time: time,
+                        timestamp: Date.now()
+                    });
+                });
+                showToast(`Broadcast sent to ${accounts.length} accounts`, 'success');
+            } else {
+                messages.push({
+                    account: acc,
+                    sender: 'admin',
+                    text: `📝 ADMIN: ${text}`,
+                    time: time,
+                    timestamp: Date.now()
+                });
+                showToast(`Message sent to account ${acc}`, 'success');
+            }
+            
+            DB.setMessages(messages);
+            document.getElementById('adminMessage').value = '';
+        }
+
+        // ==================== STATEMENT & PDF ====================
+        function generateStatementHTML(accNum) {
+            const accounts = DB.getAccounts();
+            const user = accounts.find(a => a.accountNumber === accNum);
+            if (!user) return '';
+            
+            const transactions = DB.getTransactions().filter(t => 
+                t.from === accNum || t.to === accNum
+            ).sort((a,b) => b.timestamp - a.timestamp);
+
+            let rows = '';
+            if (transactions.length === 0) {
+                rows = `<tr><td colspan="5" style="text-align:center; padding:20px; color:#999;">No transaction records found</td></tr>`;
+            } else {
+                transactions.forEach(t => {
+                    const type = t.from === accNum && t.type !== 'deposit' ? 'DEBIT' : 'CREDIT';
+                    const color = type === 'DEBIT' ? '#dc3545' : '#28a745';
+                    rows += `
+                        <tr style="border-bottom:1px solid #f0f0f0;">
+                            <td style="padding:10px; white-space:nowrap; font-size:12px;">${t.date}</td>
+                            <td style="padding:10px;"><span style="padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; text-transform:uppercase; background:${t.type==='deposit'?'#d4edda':(t.type==='admin_credit'?'#f8d7da':'#cce5ff')}; color:${t.type==='deposit'?'#155724':(t.type==='admin_credit'?'#721c24':'#004085')}">${t.type}</span></td>
+                            <td style="padding:10px; font-size:13px;">
+                                ${t.description}<br>
+                                <small style="color:#888;">${t.from} → ${t.to}</small>
+                                ${t.isExternal ? `<br><small style="color:#856404;">🏦 ${t.bankName || 'External Bank'}</small>` : ''}
+                            </td>
+                            <td style="padding:10px; font-weight:700; color:${color};">$${t.amount.toFixed(2)}</td>
+                            <td style="padding:10px;"><span style="padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; background:${t.status==='approved'?'#d4edda':(t.status==='pending'?'#fff3cd':'#f8d7da')}; color:${t.status==='approved'?'#155724':(t.status==='pending'?'#856404':'#721c24')}">${t.status}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+
+            return `
+                <div id="pdfContent" style="font-family:Arial, Helvetica, sans-serif; background:white; padding:40px; color:#333; width:720px;">
+                    <div style="text-align:center; margin-bottom:30px; border-bottom:3px solid #0f3460; padding-bottom:20px;">
+                        <h1 style="color:#0f3460; margin-bottom:5px; font-size:28px;">🏦 SecureBank Global</h1>
+                        <p style="color:#666; font-size:14px; margin:0;">Official Account Statement</p>
+                        <p style="color:#999; font-size:12px; margin-top:5px;">Generated on ${new Date().toLocaleString()}</p>
+                    </div>
+                    
+                    <div style="display:flex; justify-content:space-between; margin-bottom:25px; flex-wrap:wrap; gap:20px;">
+                        <div style="flex:1; min-width:250px;">
+                            <h3 style="color:#0f3460; margin-bottom:10px; font-size:16px;">Account Holder</h3>
+                            <p style="margin:4px 0; font-size:14px;"><strong>Name:</strong> ${user.fullName}</p>
+                            <p style="margin:4px 0; font-size:14px;"><strong>Account:</strong> ${accNum}</p>
+                            <p style="margin:4px 0; font-size:14px;"><strong>Email:</strong> ${user.email}</p>
+                            <p style="margin:4px 0; font-size:14px;"><strong>Phone:</strong> ${user.phone}</p>
+                        </div>
+                        <div style="flex:1; min-width:250px; text-align:right;">
+                            <h3 style="color:#0f3460; margin-bottom:10px; font-size:16px;">Account Summary</h3>
+                            <p style="margin:4px 0; font-size:14px;"><strong>Status:</strong> <span style="padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700; text-transform:uppercase; background:${user.status==='active'?'#d4edda':'#f8d7da'}; color:${user.status==='active'?'#155724':'#721c24'}">${user.status}</span></p>
+                            <p style="margin:4px 0; font-size:14px;"><strong>Total Transactions:</strong> ${transactions.length}</p>
+                        </div>
+                    </div>
+
+                    <h3 style="color:#0f3460; margin:20px 0 15px; font-size:18px; border-bottom:2px solid #e0e0e0; padding-bottom:8px;">Transaction History</h3>
+                    <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:25px;">
+                        <thead>
+                            <tr style="background:#f8f9fa;">
+                                <th style="padding:12px; text-align:left; border-bottom:2px solid #0f3460; color:#0f3460; font-weight:700;">Date</th>
+                                <th style="padding:12px; text-align:left; border-bottom:2px solid #0f3460; color:#0f3460; font-weight:700;">Type</th>
+                                <th style="padding:12px; text-align:left; border-bottom:2px solid #0f3460; color:#0f3460; font-weight:700;">Details</th>
+                                <th style="padding:12px; text-align:left; border-bottom:2px solid #0f3460; color:#0f3460; font-weight:700;">Amount</th>
+                                <th style="padding:12px; text-align:left; border-bottom:2px solid #0f3460; color:#0f3460; font-weight:700;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+
+                    <div style="background:#f8f9fa; padding:20px; border-radius:10px; text-align:right; border:2px solid #0f3460;">
+                        <p style="font-size:14px; color:#666; margin:0;">Current Balance</p>
+                        <p style="font-size:32px; font-weight:bold; color:#0f3460; margin:5px 0;">$${user.balance.toFixed(2)}</p>
+                    </div>
+
+                    <div style="margin-top:30px; padding-top:20px; border-top:1px solid #e0e0e0; text-align:center;">
+                        <p style="font-size:11px; color:#999; margin:4px 0;">This is an official statement generated by SecureBank Global.</p>
+                        <p style="font-size:11px; color:#999; margin:4px 0;">For disputes, please contact support within 30 days of statement date.</p>
+                        <p style="font-size:11px; color:#999; margin:4px 0;">SWIFT: SCBKUS33 | www.securebank.global</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateStatement() {
+            const acc = document.getElementById('statementAccount').value;
+            const html = generateStatementHTML(acc);
+            document.getElementById('statementResult').innerHTML = html + `
+                <div style="margin-top:15px; text-align:center;">
+                    <button class="pdf-btn" onclick="downloadAdminStatement('${acc}')">
+                        📄 Download as PDF
+                    </button>
+                </div>
+            `;
+            showToast('Account statement generated', 'success');
+        }
+
+        function downloadAdminStatement(accNum) {
+            const workspace = document.getElementById('pdfWorkspace');
+            workspace.innerHTML = generateStatementHTML(accNum);
+            
+            const element = workspace.querySelector('#pdfContent');
+            
+            const opt = {
+                margin: [0.3, 0.3, 0.3, 0.3],
+                filename: `SecureBank_Statement_${accNum}_${Date.now()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, width: 800 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                workspace.innerHTML = '';
+                showToast('PDF downloaded successfully', 'success');
+            }).catch(err => {
+                workspace.innerHTML = '';
+                showToast('PDF generation failed. Try again.', 'error');
+                console.error(err);
+            });
+        }
+
+        function downloadCustomerStatement() {
+            const workspace = document.getElementById('pdfWorkspace');
+            workspace.innerHTML = generateStatementHTML(currentUser.accountNumber);
+            
+            const element = workspace.querySelector('#pdfContent');
+            
+            const opt = {
+                margin: [0.3, 0.3, 0.3, 0.3],
+                filename: `SecureBank_MyStatement_${currentUser.accountNumber}_${Date.now()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, width: 800 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                workspace.innerHTML = '';
+                showToast('Your statement has been downloaded', 'success');
+            }).catch(err => {
+                workspace.innerHTML = '';
+                showToast('PDF generation failed. Try again.', 'error');
+                console.error(err);
+            });
+        }
+
+        // ==================== UTILITIES ====================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+            
+            toast.innerHTML = `
+                <span style="font-size:22px;">${icons[type] || 'ℹ️'}</span>
+                <span style="font-size:14px;">${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(120%)';
+                toast.style.transition = 'all 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,es,fr,de,it,pt,ru,zh-CN,ja,ko,ar,hi,tr,pl,nl',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+
+        // Initialize
+        if (currentUser) {
+            if (currentUser.isAdmin) {
+                isAdmin = true;
+                showPage('admin');
+            } else if (currentUser.status === 'suspended') {
+                showPage('suspended');
+            } else {
+                showPage('dashboard');
+            }
+        } else {
+            showPage('login');
+        }
+    </script>
+</body>
+</html>
